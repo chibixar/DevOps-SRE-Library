@@ -1,0 +1,88 @@
+name: Deploy Quartz Site to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout library repository
+        uses: actions/checkout@v4
+        with:
+          path: repo
+
+      - name: Run library consistency checks
+        run: python3 repo/tools/check.py
+
+      - name: Checkout Quartz v4
+        uses: actions/checkout@v4
+        with:
+          repository: jackyzha0/quartz
+          ref: v4.5.2
+          path: quartz
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: quartz/package-lock.json
+
+      - name: Install Quartz dependencies
+        working-directory: quartz
+        run: npm ci
+
+      - name: Configure Quartz and stage library content
+        run: |
+          cp repo/.github/quartz/quartz.config.ts quartz/quartz.config.ts
+          cp repo/.github/quartz/quartz.layout.ts quartz/quartz.layout.ts
+          python3 << 'PY'
+          from pathlib import Path
+          p = Path("quartz/quartz/util/path.ts")
+          src = p.read_text(encoding="utf-8")
+          needle = '.replace(/\\s/g, "-")'
+          assert needle in src, "Expected sluggify pattern in quartz/quartz/util/path.ts"
+          replacement = needle + '\n        .replace(/\\./g, "-")'
+          p.write_text(src.replace(needle, replacement, 1), encoding="utf-8")
+          PY
+          rm -rf quartz/content/*
+          cp repo/README.md quartz/content/index.md
+          cp -r repo/english repo/russian quartz/content/
+
+      - name: Build Quartz static site
+        working-directory: quartz
+        run: |
+          npx quartz build
+          touch public/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: quartz/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

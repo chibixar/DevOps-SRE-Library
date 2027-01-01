@@ -9,6 +9,10 @@ Available in two languages, each a complete, independent copy of the same librar
 - 🇬🇧 **[English](english/devops-sre-library/00-meta/index.md)**
 - 🇷🇺 **[Русский](russian/devops-sre-library/00-meta/index.md)**
 
+> **Best way to browse (especially `interview/` tap-to-reveal Q&A):**
+> - 🌐 **Web (GitHub Pages):** **[chibixar.github.io/DevOps-SRE-Library](https://chibixar.github.io/DevOps-SRE-Library/)** — full-text search, dark mode, and interactive tap-to-reveal interview callouts.
+> - 💎 **Local (Obsidian):** Open `english/devops-sre-library` or `russian/devops-sre-library` (or the repository root) as an Obsidian vault (`interview/*.interview.md` uses native Obsidian `> [!question]-` foldable callouts).
+
 ## How this library is organized
 
 Every topic ("theme") lives in its own numbered folder (`01-linux-systems`,
