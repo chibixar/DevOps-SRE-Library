@@ -1,0 +1,23 @@
+@use "./base.scss";
+
+// Fix upstream Quartz v4.5.2 multi-block collapsible callout bug:
+// Quartz sets `grid-template-rows: 0fr` and `.callout-content > :first-child { height: 0 }`,
+// which only collapses the first child element and leaves subsequent paragraphs, lists,
+// tables, and code blocks visible when `.is-collapsed` is active.
+.callout.is-collapsible > .callout-title {
+  cursor: pointer;
+  user-select: none;
+}
+
+.callout.is-collapsed > .callout-content {
+  display: none !important;
+}
+
+.callout:not(.is-collapsed) > .callout-content {
+  display: block !important;
+  padding-bottom: 1rem;
+}
+
+.callout:not(.is-collapsed) > .callout-content > :last-child {
+  margin-bottom: 0;
+}

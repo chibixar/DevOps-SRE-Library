@@ -52,6 +52,7 @@ jobs:
         run: |
           cp repo/.github/quartz/quartz.config.ts quartz/quartz.config.ts
           cp repo/.github/quartz/quartz.layout.ts quartz/quartz.layout.ts
+          cp repo/.github/quartz/custom.scss quartz/quartz/styles/custom.scss
           python3 << 'PY'
           from pathlib import Path
           p = Path("quartz/quartz/util/path.ts")
