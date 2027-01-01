@@ -1,5 +1,6 @@
 import { QuartzConfig } from "./quartz/cfg"
 import * as Plugin from "./quartz/plugins"
+import { ExtractTitle } from "./quartz/custom/ExtractTitle"
 
 const config: QuartzConfig = {
   configuration: {
@@ -57,9 +58,7 @@ const config: QuartzConfig = {
   plugins: {
     transformers: [
       Plugin.FrontMatter(),
-      Plugin.CreatedModifiedDate({
-        priority: ["frontmatter", "filesystem"],
-      }),
+      ExtractTitle(),
       Plugin.SyntaxHighlighting({
         theme: {
           light: "github-light",

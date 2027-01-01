@@ -1,9 +1,12 @@
 @use "./base.scss";
+@use "./variables.scss" as *;
 
-// Fix upstream Quartz v4.5.2 multi-block collapsible callout bug:
+// ---------------------------------------------------------------------------
+// 1. Fix upstream Quartz v4.5.2 multi-block collapsible callout bug:
 // Quartz sets `grid-template-rows: 0fr` and `.callout-content > :first-child { height: 0 }`,
 // which only collapses the first child element and leaves subsequent paragraphs, lists,
 // tables, and code blocks visible when `.is-collapsed` is active.
+// ---------------------------------------------------------------------------
 .callout.is-collapsible > .callout-title {
   cursor: pointer;
   user-select: none;
@@ -20,4 +23,243 @@
 
 .callout:not(.is-collapsed) > .callout-content > :last-child {
   margin-bottom: 0;
+}
+
+// ---------------------------------------------------------------------------
+// 2. Layout: give wide cheatsheet tables & code blocks extra breathing room
+// ---------------------------------------------------------------------------
+.page {
+  max-width: 1560px;
+
+  & > #quartz-body {
+    @media all and ($desktop) {
+      grid-template-columns: 280px auto 270px;
+    }
+
+    & .sidebar {
+      @media all and ($desktop) {
+        padding: 4.5rem 1.4rem 2rem 1.4rem;
+      }
+    }
+
+    & .page-header {
+      @media all and ($desktop) {
+        margin-top: 4.5rem;
+      }
+    }
+  }
+}
+
+.article-title {
+  margin: 0.75rem 0 0 0;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.content-meta {
+  margin-top: 0.35rem;
+  color: var(--gray);
+  font-size: 0.9rem;
+}
+
+// ---------------------------------------------------------------------------
+// 3. Mobile header polish: compact single-row bar with zero horizontal overflow
+// ---------------------------------------------------------------------------
+@media all and ($mobile) {
+  .page > #quartz-body {
+    max-width: 100vw;
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr);
+
+    .sidebar.left:has(.explorer) {
+      gap: 0.45rem;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--lightgray);
+      margin-bottom: 0.5rem;
+      max-width: 100%;
+    }
+  }
+
+  .page-title {
+    font-size: 0.98rem !important;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .sidebar.left .flex-component {
+    gap: 0.4rem;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  // Compact icon-only search button on mobile so title + controls fit cleanly on 360px+ screens
+  .sidebar.left .search {
+    flex-grow: 0;
+    min-width: auto;
+    max-width: none;
+
+    & > .search-button {
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      justify-content: center;
+
+      & > p {
+        display: none;
+      }
+
+      & svg {
+        margin: 0;
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 4. Tables: crisp, dense, scannable layout for cheatsheets & comparison tables
+// ---------------------------------------------------------------------------
+.table-container {
+  overflow-x: auto;
+  margin: 1rem 0;
+  border-radius: 6px;
+  border: 1px solid var(--lightgray);
+
+  & > table {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+
+    & > * {
+      line-height: 1.45;
+    }
+
+    thead {
+      background-color: color-mix(in srgb, var(--lightgray) 45%, transparent);
+    }
+
+    th {
+      padding: 0.5rem 0.75rem;
+      font-weight: 600;
+      color: var(--dark);
+      border-bottom: 1px solid var(--gray);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.45rem 0.75rem;
+      vertical-align: top;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--lightgray);
+      transition: background-color 0.12s ease;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &:hover {
+        background-color: color-mix(in srgb, var(--highlight) 70%, transparent);
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 5. Interview Q&A callouts: high-contrast, crisp accordion cards
+// ---------------------------------------------------------------------------
+.callout[data-callout="question"] {
+  --color: #b45309;
+  --border: color-mix(in srgb, var(--lightgray) 85%, #b45309 15%);
+  --bg: color-mix(in srgb, var(--lightgray) 22%, var(--light));
+  margin: 0.65rem 0;
+  padding: 0 1rem;
+  border-radius: 7px;
+  border-left: 3px solid var(--color);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--color) 55%, var(--lightgray));
+    border-left-color: var(--color);
+  }
+
+  & > .callout-title {
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 0;
+
+    & > .callout-title-inner {
+      flex: 1 1 auto;
+
+      & > p {
+        color: var(--dark);
+        font-weight: 600;
+        line-height: 1.45;
+      }
+    }
+
+    & > .fold-callout-icon {
+      margin-left: auto;
+      opacity: 0.75;
+    }
+  }
+
+  &:not(.is-collapsed) {
+    background-color: var(--light);
+    border-color: color-mix(in srgb, var(--color) 40%, var(--lightgray));
+    border-left-color: var(--color);
+
+    & > .callout-content {
+      border-top: 1px solid var(--lightgray);
+      padding-top: 0.75rem;
+    }
+  }
+}
+
+:root[saved-theme="dark"] .callout[data-callout="question"] {
+  --color: #f59e0b;
+  --border: color-mix(in srgb, var(--lightgray) 85%, #f59e0b 15%);
+  --bg: color-mix(in srgb, var(--lightgray) 28%, var(--light));
+}
+
+// ---------------------------------------------------------------------------
+// 6. Code blocks & inline code polish
+// ---------------------------------------------------------------------------
+code {
+  font-size: 0.87em;
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--lightgray) 65%, transparent);
+}
+
+pre {
+  background-color: color-mix(in srgb, var(--lightgray) 28%, transparent);
+  border-radius: 6px;
+}
+
+// ---------------------------------------------------------------------------
+// 7. Right-sidebar Table of Contents readability
+// ---------------------------------------------------------------------------
+ul.toc-content.overflow > li > a {
+  opacity: 0.62;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  display: inline-block;
+  padding: 0.12rem 0;
+
+  &:hover {
+    opacity: 0.95;
+    color: var(--secondary);
+  }
+
+  &.in-view {
+    opacity: 1;
+    color: var(--secondary);
+    font-weight: 600;
+  }
 }
