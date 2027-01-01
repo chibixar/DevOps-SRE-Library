@@ -68,9 +68,30 @@ jobs:
 
       - name: Build Quartz static site
         working-directory: quartz
+        env:
+          BUILD_VERSION: ${{ github.sha }}
         run: |
           npx quartz build
           touch public/.nojekyll
+          python3 << 'PY'
+          import os, re
+          from pathlib import Path
+          ver = os.environ["BUILD_VERSION"][:8]
+          pattern = re.compile(r'((?:href|src)="[^"]*?(?:index\.css|prescript\.js|postscript\.js))"')
+          critical_css = (
+              "<style spa-preserve>"
+              ".callout.is-collapsible>.callout-title{cursor:pointer;user-select:none}"
+              ".callout.is-collapsed>.callout-content{display:none!important}"
+              ".callout:not(.is-collapsed)>.callout-content{display:block!important;padding-bottom:1rem}"
+              ".callout:not(.is-collapsed)>.callout-content>:last-child{margin-bottom:0}"
+              "</style></head>"
+          )
+          for html_path in Path("public").rglob("*.html"):
+              text = html_path.read_text(encoding="utf-8")
+              text = pattern.sub(rf'\1?v={ver}"', text)
+              text = text.replace("</head>", critical_css, 1)
+              html_path.write_text(text, encoding="utf-8")
+          PY
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
