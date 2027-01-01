@@ -65,7 +65,7 @@ jobs:
           p.write_text(src.replace(needle, replacement, 1), encoding="utf-8")
           PY
           rm -rf quartz/content/*
-          cp repo/README.md quartz/content/index.md
+          cp repo/.github/quartz/index.md quartz/content/index.md
           cp -r repo/english repo/russian quartz/content/
 
       - name: Build Quartz static site

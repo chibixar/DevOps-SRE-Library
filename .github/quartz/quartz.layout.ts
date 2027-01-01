@@ -47,8 +47,8 @@ const explorerConfig = Component.Explorer({
       "18-identity-access": "18 · Identity & Access",
       "19-service-mesh": "19 · Service Mesh",
       "20-finops-cost-optimization": "20 · FinOps & Cost",
-      "21-testing-quality": "21 · Testing & QA",
-      "22-algorithms-data-structures": "22 · Algorithms & DS",
+      "21-testing-quality-engineering": "21 · Testing & QA",
+      "22-algorithms": "22 · Algorithms & DS",
       "23-kafka": "23 · Kafka",
       "24-postgresql": "24 · PostgreSQL",
       interview: "Interview Q&A",
@@ -104,8 +104,14 @@ export const defaultContentPageLayout: PageLayout = {
     explorerConfig,
   ],
   right: [
-    Component.DesktopOnly(Component.TableOfContents()),
-    Component.Backlinks(),
+    Component.ConditionalRender({
+      component: Component.DesktopOnly(Component.TableOfContents()),
+      condition: (page) => page.fileData.slug !== "index",
+    }),
+    Component.ConditionalRender({
+      component: Component.Backlinks(),
+      condition: (page) => page.fileData.slug !== "index",
+    }),
   ],
 }
 

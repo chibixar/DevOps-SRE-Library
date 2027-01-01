@@ -2,10 +2,7 @@
 @use "./variables.scss" as *;
 
 // ---------------------------------------------------------------------------
-// 1. Fix upstream Quartz v4.5.2 multi-block collapsible callout bug:
-// Quartz sets `grid-template-rows: 0fr` and `.callout-content > :first-child { height: 0 }`,
-// which only collapses the first child element and leaves subsequent paragraphs, lists,
-// tables, and code blocks visible when `.is-collapsed` is active.
+// 1. Fix upstream Quartz v4.5.2 multi-block collapsible callout bug
 // ---------------------------------------------------------------------------
 .callout.is-collapsible > .callout-title {
   cursor: pointer;
@@ -26,26 +23,81 @@
 }
 
 // ---------------------------------------------------------------------------
-// 2. Layout: give wide cheatsheet tables & code blocks extra breathing room
+// 2. Responsive layout tuned for Large Desktop, Laptop, Tablet, and Mobile
 // ---------------------------------------------------------------------------
 .page {
   max-width: 1560px;
 
   & > #quartz-body {
-    @media all and ($desktop) {
-      grid-template-columns: 280px auto 270px;
+    // Large desktop (>= 1440px)
+    @media all and (min-width: 1440px) {
+      grid-template-columns: 280px minmax(0, 1fr) 260px;
+
+      & .sidebar {
+        padding: 3.5rem 1.4rem 1.5rem 1.4rem;
+      }
+
+      & .page-header {
+        margin-top: 3.5rem;
+      }
     }
 
-    & .sidebar {
-      @media all and ($desktop) {
-        padding: 4.5rem 1.4rem 2rem 1.4rem;
+    // Standard laptop (1200px - 1439px)
+    @media all and (min-width: 1200px) and (max-width: 1439px) {
+      grid-template-columns: 250px minmax(0, 1fr) 230px;
+
+      & .sidebar {
+        padding: 3rem 1rem 1.5rem 1rem;
       }
+
+      & .page-header {
+        margin-top: 3rem;
+      }
+    }
+
+    // Tablet (801px - 1199px)
+    @media all and ($tablet) {
+      grid-template-columns: 245px minmax(0, 1fr);
+
+      & .sidebar.left {
+        padding: 2.5rem 1rem 1.5rem 1rem;
+      }
+
+      & .page-header {
+        margin-top: 2.5rem;
+      }
+    }
+  }
+}
+
+// Homepage: no empty right-sidebar gutter on desktop
+body[data-slug="index"] .page > #quartz-body {
+  @media all and ($desktop) {
+    grid-template-columns: 270px minmax(0, 1fr);
+    grid-template-areas:
+      "grid-sidebar-left grid-header"
+      "grid-sidebar-left grid-center"
+      "grid-sidebar-left grid-footer";
+
+    & .sidebar.right {
+      display: none;
+    }
+
+    & .center {
+      max-width: 1020px;
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+      box-sizing: border-box;
     }
 
     & .page-header {
-      @media all and ($desktop) {
-        margin-top: 4.5rem;
-      }
+      margin-left: 0;
+      margin-right: 0;
+      padding-left: 0;
+      padding-right: 0;
     }
   }
 }
@@ -63,7 +115,112 @@
 }
 
 // ---------------------------------------------------------------------------
-// 3. Mobile header polish: compact single-row bar with zero horizontal overflow
+// 3. Fix left & right sidebar mouse-wheel scrolling everywhere
+//    Upstream Quartz has `div:has(> .overflow) { overflow-y: hidden }` overriding
+//    `.explorer-content { overflow-y: auto }`, and lacks `min-height: 0` on flex
+//    containers, preventing wheel scrolling over Explorer text.
+// ---------------------------------------------------------------------------
+@media all and not ($mobile) {
+  .page > #quartz-body {
+    .sidebar.left,
+    .sidebar.right {
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar.left .explorer {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+
+      &.collapsed {
+        flex: 0 0 auto;
+      }
+    }
+
+    .sidebar.left .explorer > .explorer-content {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden !important;
+    }
+
+    .sidebar.left .explorer > .explorer-content > ul.explorer-ul.overflow {
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: 100%;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      overscroll-behavior: contain;
+      padding-right: 0.4rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--lightgray) transparent;
+      mask-image: none !important;
+    }
+
+    .sidebar.right .toc {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+
+      &:has(button.toc-header.collapsed) {
+        flex: 0 0 auto;
+      }
+
+      & > ul.toc-content.overflow {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        padding-right: 0.35rem;
+        scrollbar-width: thin;
+        scrollbar-color: var(--lightgray) transparent;
+      }
+    }
+  }
+}
+
+// Explorer item readability & subtle hover affordance
+.explorer-content {
+  & .folder-container {
+    padding: 0.15rem 0.25rem;
+    border-radius: 5px;
+    transition: background-color 0.12s ease;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--highlight) 80%, transparent);
+    }
+  }
+
+  & ul li > a {
+    display: block;
+    padding: 0.15rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    transition: background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+
+    &:hover {
+      opacity: 1;
+      background-color: color-mix(in srgb, var(--highlight) 80%, transparent);
+    }
+
+    &.active {
+      font-weight: 600;
+      background-color: var(--highlight);
+      color: var(--secondary);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 4. Mobile header & drawer polish
 // ---------------------------------------------------------------------------
 @media all and ($mobile) {
   .page > #quartz-body {
@@ -95,7 +252,6 @@
     flex-shrink: 0;
   }
 
-  // Compact icon-only search button on mobile so title + controls fit cleanly on 360px+ screens
   .sidebar.left .search {
     flex-grow: 0;
     min-width: auto;
@@ -116,10 +272,354 @@
       }
     }
   }
+
+  // Mobile Explorer drawer: smooth scrolling + horizontal padding
+  .explorer:not(.collapsed) > .explorer-content {
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: 4rem 1.25rem 2.5rem 1.25rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .explorer > .explorer-content > ul.explorer-ul.overflow {
+    overflow: visible !important;
+    max-height: none !important;
+    mask-image: none !important;
+  }
 }
 
 // ---------------------------------------------------------------------------
-// 4. Tables: crisp, dense, scannable layout for cheatsheets & comparison tables
+// 5. Homepage visual schema & navigation cards
+// ---------------------------------------------------------------------------
+.home-lead {
+  font-size: 1.05rem;
+  color: var(--darkgray);
+  margin: 0.4rem 0 1.35rem 0;
+  max-width: 68ch;
+  line-height: 1.55;
+}
+
+.home-section-title {
+  font-size: 1.15rem;
+  margin: 1.75rem 0 0.85rem 0;
+  color: var(--dark);
+}
+
+.home-editions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 0.5rem;
+
+  @media all and (max-width: 720px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.edition-card {
+  border: 1px solid var(--lightgray);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  background: color-mix(in srgb, var(--lightgray) 20%, var(--light));
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transition: border-color 0.15s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--secondary) 55%, var(--lightgray));
+  }
+}
+
+.edition-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.edition-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 7px;
+  background: var(--secondary);
+  color: var(--light);
+  font-family: var(--headerFont);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.edition-title {
+  font-family: var(--headerFont);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--dark);
+  line-height: 1.25;
+}
+
+.edition-sub {
+  font-size: 0.84rem;
+  color: var(--gray);
+  line-height: 1.35;
+}
+
+.edition-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+
+  & a {
+    text-decoration: none;
+    background: none;
+    padding: 0;
+    line-height: 1.2;
+  }
+}
+
+.edition-links a.edition-primary {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  background: var(--secondary);
+  color: var(--light);
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    color: var(--light);
+    opacity: 0.9;
+  }
+}
+
+.edition-links a.edition-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.38rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--darkgray);
+  font-size: 0.83rem;
+  font-weight: 600;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--secondary);
+    color: var(--secondary);
+    background: var(--highlight);
+  }
+}
+
+// 4-Tier Visual Schema
+.tier-schema {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  align-items: stretch;
+  gap: 0.45rem;
+
+  @media all and (max-width: 960px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+
+    & .tier-arrow {
+      display: none;
+    }
+  }
+
+  @media all and (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tier-node {
+  border: 1px solid var(--lightgray);
+  border-radius: 8px;
+  padding: 0.75rem 0.85rem;
+  background: var(--light);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.tier-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gray);
+  font-weight: 700;
+  font-size: 1rem;
+  user-select: none;
+}
+
+.tier-tag {
+  display: inline-block;
+  width: fit-content;
+  font-family: var(--codeFont);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.12rem 0.45rem;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+
+  &.tier-1 {
+    background: color-mix(in srgb, var(--secondary) 16%, transparent);
+    color: var(--secondary);
+  }
+  &.tier-2 {
+    background: color-mix(in srgb, var(--tertiary) 22%, transparent);
+    color: color-mix(in srgb, var(--tertiary) 80%, var(--dark));
+  }
+  &.tier-3 {
+    background: color-mix(in srgb, #7a43b5 16%, transparent);
+    color: #7a43b5;
+  }
+  &.tier-qa {
+    background: color-mix(in srgb, #b45309 16%, transparent);
+    color: #b45309;
+  }
+}
+
+:root[saved-theme="dark"] .tier-tag {
+  &.tier-3 {
+    color: #c084fc;
+  }
+  &.tier-qa {
+    color: #f59e0b;
+  }
+}
+
+.tier-name {
+  font-family: var(--headerFont);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.tier-desc {
+  font-size: 0.82rem;
+  color: var(--darkgray);
+  line-height: 1.4;
+}
+
+// Learning Path Schema (6 Phases)
+.home-roadmap-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  margin-bottom: 0.85rem;
+
+  & .home-section-title {
+    margin: 0;
+  }
+}
+
+.home-roadmap-links {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  color: var(--gray);
+
+  & a {
+    background: none;
+    padding: 0;
+  }
+}
+
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+
+  @media all and (max-width: 720px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.phase-card {
+  border: 1px solid var(--lightgray);
+  border-left: 3px solid var(--secondary);
+  border-radius: 8px;
+  padding: 0.85rem 0.95rem;
+  background: color-mix(in srgb, var(--lightgray) 15%, var(--light));
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.phase-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.phase-num {
+  font-family: var(--codeFont);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 4px;
+  background: var(--highlight);
+  color: var(--secondary);
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.phase-name {
+  font-family: var(--headerFont);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.phase-desc {
+  font-size: 0.83rem;
+  color: var(--gray);
+  line-height: 1.38;
+}
+
+.phase-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+
+  & a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.24rem 0.55rem;
+    border-radius: 5px;
+    border: 1px solid var(--lightgray);
+    background: var(--light);
+    color: var(--darkgray);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+
+    &:hover {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      background: var(--highlight);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 6. Tables: crisp, dense, scannable layout for cheatsheets & comparison tables
 // ---------------------------------------------------------------------------
 .table-container {
   overflow-x: auto;
@@ -171,7 +671,7 @@
 }
 
 // ---------------------------------------------------------------------------
-// 5. Interview Q&A callouts: high-contrast, crisp accordion cards
+// 7. Interview Q&A callouts: high-contrast, crisp accordion cards
 // ---------------------------------------------------------------------------
 .callout[data-callout="question"] {
   --color: #b45309;
@@ -228,7 +728,7 @@
 }
 
 // ---------------------------------------------------------------------------
-// 6. Code blocks & inline code polish
+// 8. Code blocks & inline code polish
 // ---------------------------------------------------------------------------
 code {
   font-size: 0.87em;
@@ -240,10 +740,13 @@ code {
 pre {
   background-color: color-mix(in srgb, var(--lightgray) 28%, transparent);
   border-radius: 6px;
+  max-width: 100%;
+  box-sizing: border-box;
+  scrollbar-width: thin;
 }
 
 // ---------------------------------------------------------------------------
-// 7. Right-sidebar Table of Contents readability
+// 9. Right-sidebar Table of Contents readability
 // ---------------------------------------------------------------------------
 ul.toc-content.overflow > li > a {
   opacity: 0.62;
